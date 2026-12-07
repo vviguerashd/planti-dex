@@ -37,6 +37,7 @@ la primera consulta a Supabase en frío tarda 1–3 s.
    - `supabase/migrations/005_lluvia_y_agua.sql` (acción `rained`; esquejes en agua cada 30 días)
    - `supabase/migrations/006_sensibles_al_frio.sql` (`frost_sensitive`: las tres bugambilias)
    - `supabase/migrations/007_lombricomposta.sql` (depósitos L1 y L2 y su registro)
+   - `supabase/migrations/008_nochebuenas.sql` (baja de las calabazas P23/P27; nochebuenas P28/P29)
 2. **Cuentas:** Authentication → Users → crear los usuarios de Vic y Fer (correo + contraseña).
    Luego desactivar registros nuevos (Authentication → Providers → Email → *Allow new users to sign up*: off).
 3. **Dar acceso a la casa:** en SQL Editor, con los UID de cada usuario:

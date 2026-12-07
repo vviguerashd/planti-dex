@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import SCENES from '../lib/scenes.json'
-import { MOODS, spriteUrl } from '../lib/mood'
+import { MOODS, spriteUrl, spriteFallback } from '../lib/mood'
 import { t } from '../lib/theme'
 import { currentSeason } from '../lib/season'
 import { COMPOST_MOOD_LABEL } from '../lib/compost'
@@ -107,7 +107,7 @@ export default function Scene({ items, onOpen }) {
             return (
               <button key={id} onClick={() => onOpen(id)} aria-label={`${name(it.plant)}: ${MOODS[it.status.mood].label}`}
                 style={{ position: 'absolute', left: x * SCALE, top: y * SCALE, width: 80 * SCALE, height: 96 * SCALE, padding: 0, border: 0, background: 'none', cursor: 'pointer', zIndex: 2 }}>
-                <img className="pixel" src={spriteUrl(id, it.status.mood)} alt="" width={80 * SCALE} height={96 * SCALE} style={{ display: 'block' }} />
+                <img className="pixel" src={spriteUrl(id, it.status.mood)} onError={spriteFallback(it.status.mood)} alt="" width={80 * SCALE} height={96 * SCALE} style={{ display: 'block' }} />
               </button>
             )
           })}

@@ -6,6 +6,7 @@ export function parseRoute() {
   m = path.match(/^\/z\/([a-z]+)\/?$/i)
   if (m) return { kind: 'zone', id: m[1].toLowerCase() }
   if (/^\/lluvia\/?$/i.test(path)) return { kind: 'rain' }
+  if (/^\/nueva\/?$/i.test(path)) return { kind: 'new' }
   m = path.match(/^\/l\/(L\d)\/?$/i)
   if (m) return { kind: 'compost', id: m[1].toUpperCase() }
   return { kind: 'home' }

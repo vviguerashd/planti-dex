@@ -10,7 +10,8 @@ Guía para Claude Code en este repo. Ver README para arquitectura y puesta en ma
 - **Estilos inline** con tokens de `src/lib/theme.js`. Nada de colores sueltos en componentes. Texto ≥ 4.5:1; chips de ánimo verificados ≥ 7:1.
 - **Accesibilidad desde el inicio:** botones reales, `aria-pressed` en toggles, `role="status"` para confirmaciones, `alt=""` en sprites cuando el nombre ya está en texto, foco visible global en `index.css`.
 - **Fechas locales siempre** (`src/lib/dates.js`). Nunca `toISOString()` para "hoy" (Pachuca es UTC-6).
-- **El id de planta (`P07`) nunca cambia:** está escrito en un sticker NFC.
+- **El id de planta (`P07`) nunca cambia:** está escrito en un sticker NFC. Las plantas que se van se dan de baja (`active = false`), nunca se borran, y su id no se reutiliza. Altas desde `/nueva` (siguiente P## libre).
+- Plantas sin dibujo propio usan `public/sprites/nueva_{estado}.png` (`spriteFallback`). Sprites de temporada en `tools/sprites/temporada.py`.
 - **Toda tabla nueva:** activar RLS y políticas con `is_household()` en la misma migración.
 - Sprites: `public/sprites/{id}_{feliz|con_sed|sedienta|enferma}.png`, 80×96, siempre `className="pixel"` (image-rendering: pixelated).
 

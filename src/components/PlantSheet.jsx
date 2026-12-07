@@ -1,13 +1,15 @@
 // Ficha provisional de una planta. Se reemplaza por la tarjeta tipo Pokédex cuando Vic apruebe el diseño.
 import { useState } from 'react'
 import { logCare } from '../lib/logCare'
+import { supabase } from '../lib/supabase'
 import WhenPicker, { resolveWhen } from './WhenPicker'
-import { MOODS, plantStatus, spriteUrl } from '../lib/mood'
+import { MOODS, plantStatus, spriteUrl, spriteFallback } from '../lib/mood'
 import { ACTIONS, CONDITIONS, ZONES } from '../lib/zones'
 import { relativeDay, shortDate } from '../lib/dates'
 import { t } from '../lib/theme'
 
-export default function PlantSheet({ plant, logs, members, onBack, onSaved, demoSave }) {
+export default function PlantSheet({ plant, logs, members, onBack, onSaved, demoSave, onRetired }) {
+  const [retire, setRetire] = useState(false)
   const status = plantStatus(plant, logs)
   const history = logs.filter(l => l.plant_id === plant.id).slice(0, 6)
   const [condition, setCondition] = useState(null)
@@ -31,7 +33,7 @@ export default function PlantSheet({ plant, logs, members, onBack, onSaved, demo
     <main style={{ maxWidth: 520, margin: '0 auto', padding: '12px 16px 40px', color: t.ink }}>
       <button onClick={onBack} style={{ ...btn(false), padding: '8px 12px', fontSize: 14 }}>← Volver</button>
       <div style={{ textAlign: 'center', marginTop: 12 }}>
-        <img className="pixel" src={spriteUrl(plant.id, status.mood)} alt="" width={200} height={240} />
+        <img className="pixel" src={spriteUrl(plant.id, status.mood)} onError={spriteFallback(status.mood)} alt="" width={200} height={240} />
         <p style={{ margin: 0, fontFamily: t.pixelFont, fontSize: 11, color: t.inkMuted }}>#{plant.id}</p>
         <h1 style={{ fontSize: 22, margin: '6px 0 2px' }}>{plant.nickname || plant.name}</h1>
         <p style={{ margin: 0, color: t.inkMuted, fontStyle: 'italic' }}>{plant.species}</p>
@@ -82,6 +84,26 @@ export default function PlantSheet({ plant, logs, members, onBack, onSaved, demo
       )}
       {plant.notes && <p style={{ color: t.inkMuted, marginTop: 16 }}>{plant.notes}</p>}
       {plant.toxic_pets && <p style={{ color: t.inkMuted }}>⚠️ {plant.toxic_pets === 'si' ? 'Tóxica' : 'Irritante'} para perros y gatos.</p>}
+
+      <section aria-labelledby="baja" style={{ marginTop: 28, paddingTop: 16, borderTop: `1px solid ${t.line}` }}>
+        <h2 id="baja" style={{ fontSize: 15, margin: '0 0 8px' }}>¿Ya no está?</h2>
+        {!retire ? (
+          <button onClick={() => setRetire(true)} style={{ ...btn(false), padding: '10px 12px', fontSize: 14 }}>Dar de baja</button>
+        ) : (
+          <div style={{ display: 'grid', gap: 8 }}>
+            <p style={{ margin: 0 }}>{plant.nickname || plant.name} deja de aparecer en la casa y en los avisos. Su historial se guarda y el #{plant.id} no se vuelve a usar.</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button disabled={busy} onClick={async () => {
+                if (demoSave) { setMsg('Modo demo: no se da de baja.'); setRetire(false); return }
+                setBusy(true); const { error } = await supabase.from('plants').update({ active: false }).eq('id', plant.id); setBusy(false)
+                if (error) { setMsg(`No se dio de baja: ${error.message}`); return }
+                onRetired?.()
+              }} style={{ ...btn(true), padding: '10px 12px', fontSize: 14 }}>Sí, dar de baja</button>
+              <button onClick={() => setRetire(false)} style={{ ...btn(false), padding: '10px 12px', fontSize: 14 }}>Cancelar</button>
+            </div>
+          </div>
+        )}
+      </section>
     </main>
   )
 }

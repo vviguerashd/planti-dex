@@ -29,3 +29,7 @@ export function plantStatus(plant, logs) {
 export function spriteUrl(plantId, mood) {
   return `/sprites/${plantId}_${MOODS[mood].sprite}.png`
 }
+// Planta nueva sin dibujo propio: maceta genérica con brote.
+export function spriteFallback(mood) {
+  return e => { const src = `/sprites/nueva_${MOODS[mood].sprite}.png`; if (!e.currentTarget.src.endsWith(src)) e.currentTarget.src = src }
+}

@@ -1,12 +1,12 @@
 import { ZONES } from '../lib/zones'
-import { MOODS, plantStatus, spriteUrl } from '../lib/mood'
+import { MOODS, plantStatus, spriteUrl, spriteFallback } from '../lib/mood'
 import { t } from '../lib/theme'
 import Scene from './Scene'
 import { compostStatus, COMPOST_MOOD_LABEL } from '../lib/compost'
 
 const URGENCY = { sedienta: 0, enferma: 1, con_sed: 2, sin_registro: 3, feliz: 4 }
 
-export default function Home({ plants, logs, bins = [], compostLogs = [], onOpen, onOpenZone, onRain }) {
+export default function Home({ plants, logs, bins = [], compostLogs = [], onOpen, onOpenZone, onRain, onNew }) {
   const items = plants.map(p => ({ plant: p, status: plantStatus(p, logs) }))
   const compost = bins.map(b => ({ plant: { ...b, compost: true }, status: compostStatus(b, compostLogs) }))
   const need = items.filter(i => ['sedienta', 'con_sed', 'enferma'].includes(i.status.mood)).length
@@ -67,6 +67,9 @@ export default function Home({ plants, logs, bins = [], compostLogs = [], onOpen
             </ul>
           </section>
         )}
+        <p style={{ marginTop: 28 }}>
+          <button onClick={onNew} style={{ padding: '10px 14px', fontSize: 15, fontWeight: 700, borderRadius: 12, border: `2px solid ${t.brand}`, background: t.surface, color: t.brand, cursor: 'pointer' }}>+ Nueva planta</button>
+        </p>
       </main>
     </>
   )
@@ -78,7 +81,7 @@ function Tile({ plant, status, onOpen }) {
   return (
     <li>
       <button onClick={() => onOpen(plant.id)} style={{ width: '100%', border: `2px solid ${t.line}`, borderRadius: 12, background: t.surface, padding: '8px 6px 10px', cursor: 'pointer', color: t.ink, textAlign: 'center' }}>
-        <img className="pixel" src={spriteUrl(plant.id, status.mood)} alt="" width={80} height={96} style={{ display: 'block', margin: '0 auto' }} />
+        <img className="pixel" src={spriteUrl(plant.id, status.mood)} onError={spriteFallback(status.mood)} alt="" width={80} height={96} style={{ display: 'block', margin: '0 auto' }} />
         <span style={{ display: 'block', fontSize: 13, fontWeight: 600, lineHeight: 1.25, marginTop: 4, minHeight: 32 }}>{name}</span>
         <span style={{ display: 'inline-block', marginTop: 6, fontSize: 12, fontWeight: 700, padding: '3px 8px', borderRadius: 99, background: m.bg, color: m.ink }}>
           {MOODS[status.mood].label}

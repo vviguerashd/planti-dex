@@ -4,7 +4,7 @@
 // Vienen marcadas las de exterior; reinicia su conteo sin decir que alguien regó.
 import { useState } from 'react'
 import { logCare } from '../lib/logCare'
-import { MOODS, plantStatus, spriteUrl } from '../lib/mood'
+import { MOODS, plantStatus, spriteUrl, spriteFallback } from '../lib/mood'
 import { ACTIONS, ZONES } from '../lib/zones'
 import { relativeDay } from '../lib/dates'
 import WhenPicker, { resolveWhen } from './WhenPicker'
@@ -54,7 +54,7 @@ export default function ZoneSheet({ zone, plants, logs, onBack, onSaved, onOpen,
           return (
             <li key={plant.id} style={{ display: 'flex', alignItems: 'center', gap: 10, border: `2px solid ${checked.has(plant.id) ? t.brand : t.line}`, borderRadius: 12, background: t.surface, padding: '6px 10px' }}>
               <input id={id} type="checkbox" checked={checked.has(plant.id)} onChange={() => toggle(plant.id)} style={{ width: 22, height: 22, accentColor: t.brand }} />
-              <img className="pixel" src={spriteUrl(plant.id, status.mood)} alt="" width={40} height={48} />
+              <img className="pixel" src={spriteUrl(plant.id, status.mood)} onError={spriteFallback(status.mood)} alt="" width={40} height={48} />
               <label htmlFor={id} style={{ flex: 1, cursor: 'pointer' }}>
                 <span style={{ display: 'block', fontWeight: 600 }}>{plant.nickname || plant.name}</span>
                 <span style={{ fontSize: 13, color: t.inkMuted }}>
