@@ -3,7 +3,7 @@ import { supabase, supabaseConfigured } from './lib/supabase'
 import { useAuth } from './lib/useAuth'
 import { readCache, writeCache, clearCache } from './lib/cache'
 import { parseRoute, go } from './lib/route'
-import Login from './components/Login'
+import Login, { NewPassword } from './components/Login'
 import Home from './components/Home'
 import PlantSheet from './components/PlantSheet'
 import ZoneSheet from './components/ZoneSheet'
@@ -14,7 +14,7 @@ import { t } from './lib/theme'
 import { demo } from './lib/demo'
 
 export default function App() {
-  const session = useAuth()
+  const { session, recovery, endRecovery } = useAuth()
   const cached = readCache()
   const [data, setData] = useState(cached)        // { plants, logs, members } o null
   const [error, setError] = useState(null)
@@ -49,6 +49,7 @@ export default function App() {
   if (!supabaseConfigured) return <Demo route={route} nav={nav} />
   if (session === undefined) return <Loading />
   if (!session) return <Login />
+  if (recovery) return <NewPassword onDone={endRecovery} />
   if (error && !data) return <Notice>No pude leer los datos: {error}. ¿Tu cuenta ya está en household_members?</Notice>
   if (!data) return <Loading />
 
